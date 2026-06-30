@@ -1,26 +1,163 @@
 @import "tailwindcss";
 
+/* ============================================================
+   Design system — Ambassade du Congo au Maroc
+   Palette drapeau / armoiries : vert, or, rouge
+   ============================================================ */
+@theme {
+  --color-congo-green: #009543;
+  --color-congo-green-dark: #047a39;
+  --color-congo-green-deep: #024d25;
+  --color-congo-gold: #f7c600;
+  --color-congo-gold-light: #fbde4a;
+  --color-congo-red: #dc241f;
+  --color-congo-red-dark: #b3160f;
+  --color-ink: #14130f;
+  --color-cream: #fbf8f1;
+  --color-cream-deep: #f3ecdd;
+  --color-sand: #e8dec9;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-display-src), "Segoe UI", system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(20, 19, 15, 0.04), 0 8px 24px -12px rgba(20, 19, 15, 0.18);
+  --shadow-lift: 0 24px 50px -24px rgba(2, 77, 37, 0.45);
+}
+
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: var(--color-ink);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Titres en serif institutionnelle */
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+/* ---- Composants utilitaires ---- */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Boutons — la base est appliquée à toutes les variantes via la liste de sélecteurs */
+  .btn,
+  .btn-primary,
+  .btn-gold,
+  .btn-red,
+  .btn-outline,
+  .btn-ghost {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+  }
+  .btn-primary {
+    @apply bg-congo-green text-white shadow-sm hover:bg-congo-green-dark focus-visible:ring-congo-green;
+  }
+  .btn-gold {
+    @apply bg-congo-gold text-ink shadow-sm hover:bg-congo-gold-light focus-visible:ring-congo-gold;
+  }
+  .btn-red {
+    @apply bg-congo-red text-white shadow-sm hover:bg-congo-red-dark focus-visible:ring-congo-red;
+  }
+  .btn-outline {
+    @apply border border-ink/15 bg-white text-ink hover:border-congo-green hover:text-congo-green focus-visible:ring-congo-green;
+  }
+  .btn-ghost {
+    @apply text-white/90 ring-1 ring-inset ring-white/30 hover:bg-white/10 focus-visible:ring-white;
+  }
+
+  /* Carte */
+  .card {
+    @apply rounded-2xl border border-sand bg-white shadow-[var(--shadow-card)];
+  }
+
+  /* Bande tricolore (rappel drapeau) */
+  .tricolor-bar {
+    background: linear-gradient(
+      to right,
+      var(--color-congo-green) 0 33.33%,
+      var(--color-congo-gold) 33.33% 66.66%,
+      var(--color-congo-red) 66.66% 100%
+    );
+  }
+
+  /* Étiquette de section */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-congo-green;
+  }
+
+  /* Champs de formulaire */
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink/80;
+  }
+  .field-input {
+    @apply w-full rounded-xl border border-sand bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm outline-none transition focus:border-congo-green focus:ring-2 focus:ring-congo-green/30;
+  }
+
+  /* Contenu d'article enrichi (texte justifié) */
+  .prose-congo {
+    @apply text-ink/80 leading-relaxed;
+    text-align: justify;
+    hyphens: auto;
+  }
+  .prose-congo p {
+    @apply mb-4;
+  }
+}
+
+/* Diaporama du hero (fondu enchaîné des images du Congo) */
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  animation: heroFade 24s infinite;
+  will-change: opacity;
+}
+.hero-slide:nth-child(1) { animation-delay: 0s; }
+.hero-slide:nth-child(2) { animation-delay: 6s; }
+.hero-slide:nth-child(3) { animation-delay: 12s; }
+.hero-slide:nth-child(4) { animation-delay: 18s; }
+@keyframes heroFade {
+  0% { opacity: 0; }
+  3% { opacity: 1; }
+  25% { opacity: 1; }
+  29% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Animation d'apparition */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
